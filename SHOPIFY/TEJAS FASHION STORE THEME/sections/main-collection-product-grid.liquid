@@ -1,0 +1,99 @@
+{%- comment -%}
+  Main Collection Product Grid
+  Handles: sorting, pagination, responsive grid layout.
+{%- endcomment -%}
+
+{%- liquid
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign products_per_page = section.settings.products_per_page
+  assign columns_desktop = section.settings.columns_desktop
+-%}
+
+<section class="collection" style="--columns-desktop: {{ columns_desktop }};">
+  <div class="page-width">
+
+    <div class="collection__header">
+      <h1 class="collection__title">{{ collection.title }}</h1>
+      <p class="collection__count">{{ collection.products_count }} products</p>
+    </div>
+
+    <div class="collection__toolbar">
+      {%- comment -%} Sorting {%- endcomment -%}
+      <form id="SortForm" class="collection__sort-form" method="get">
+        <label for="SortBy" class="visually-hidden">Sort by</label>
+        <select name="sort_by" id="SortBy" class="select" data-sort-select>
+          {%- for option in collection.sort_options -%}
+            <option value="{{ option.value }}" {% if option.value == sort_by %}selected="selected"{% endif %}>
+              {{ option.name }}
+            </option>
+          {%- endfor -%}
+        </select>
+        {%- comment -%} Preserve any active filters {%- endcomment -%}
+        {%- for filter in collection.filters -%}
+          {%- for value in filter.active_values -%}
+            <input type="hidden" name="{{ value.param_name }}" value="{{ value.value }}">
+          {%- endfor -%}
+        {%- endfor -%}
+      </form>
+
+      <button type="button" class="collection__grid-toggle" data-grid-toggle aria-label="Toggle grid density">
+        Grid view
+      </button>
+    </div>
+
+    {%- paginate collection.products by products_per_page -%}
+      {%- if collection.products.size > 0 -%}
+        <div class="product-grid" data-product-grid role="list">
+          {%- for product in collection.products -%}
+            <div class="product-grid__item" role="listitem">
+              {%- render 'product-card', product: product -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="pagination" role="navigation" aria-label="Pagination">
+            <ul class="pagination__list">
+              {%- if paginate.previous -%}
+                <li><a href="{{ paginate.previous.url }}" class="pagination__link" rel="prev">Previous</a></li>
+              {%- endif -%}
+
+              {%- for part in paginate.parts -%}
+                <li>
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}" class="pagination__link">{{ part.title }}</a>
+                  {%- else -%}
+                    {%- if part.title == paginate.current_page -%}
+                      <span class="pagination__link pagination__link--current" aria-current="page">{{ part.title }}</span>
+                    {%- else -%}
+                      <span class="pagination__link pagination__link--ellipsis">{{ part.title }}</span>
+                    {%- endif -%}
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+
+              {%- if paginate.next -%}
+                <li><a href="{{ paginate.next.url }}" class="pagination__link" rel="next">Next</a></li>
+              {%- endif -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+      {%- else -%}
+        <p class="collection__empty">No products found in this collection.</p>
+      {%- endif -%}
+    {%- endpaginate -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Grid",
+  "tag": "section",
+  "class": "section section-main-collection",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 16 },
+    { "type": "range", "id": "columns_desktop", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 4 }
+  ]
+}
+{% endschema %}

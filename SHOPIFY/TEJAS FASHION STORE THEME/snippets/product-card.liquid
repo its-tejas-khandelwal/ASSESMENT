@@ -1,0 +1,89 @@
+{%- comment -%}
+  Reusable Product Card
+  Accepts: product (object), card_class (optional string)
+  Used by: sections/featured-collection.liquid, sections/main-collection-product-grid.liquid, snippets/product-recommendations.liquid
+{%- endcomment -%}
+
+{%- liquid
+  assign card_product = product
+  assign featured_image = card_product.featured_media.preview_image
+  assign compare_at = card_product.compare_at_price
+  assign price = card_product.price
+  assign is_on_sale = false
+  if compare_at > price
+    assign is_on_sale = true
+  endif
+-%}
+
+<div class="product-card {{ card_class }}" data-product-id="{{ card_product.id }}">
+  <a href="{{ card_product.url }}" class="product-card__image-link" aria-label="{{ card_product.title | escape }}">
+    <div class="product-card__image-wrapper">
+      {%- if featured_image -%}
+        {{
+          featured_image
+          | image_url: width: 1200
+          | image_tag:
+              loading: 'lazy',
+              widths: '200, 400, 600, 800, 1200',
+              sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw',
+              class: 'product-card__image product-card__image--primary',
+              alt: featured_image.alt | default: card_product.title
+        }}
+        {%- if card_product.media[1] -%}
+          {{
+            card_product.media[1].preview_image
+            | image_url: width: 1200
+            | image_tag:
+                loading: 'lazy',
+                widths: '200, 400, 600, 800, 1200',
+                sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw',
+                class: 'product-card__image product-card__image--secondary',
+                alt: ''
+          }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__image placeholder' }}
+      {%- endif -%}
+
+      {%- if is_on_sale -%}
+        <span class="badge badge--sale">Sale</span>
+      {%- elsif card_product.available == false -%}
+        <span class="badge badge--sold-out">Sold out</span>
+      {%- endif -%}
+    </div>
+  </a>
+
+  <div class="product-card__info">
+    <h3 class="product-card__title">
+      <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
+    </h3>
+
+    <div class="product-card__price price" data-product-price>
+      {%- if is_on_sale -%}
+        <span class="price__compare-at visually-hidden">Regular price</span>
+        <s class="price__compare-at">{{ compare_at | money }}</s>
+        <span class="price__sale visually-hidden">Sale price</span>
+        <span class="price__sale">{{ price | money }}</span>
+      {%- else -%}
+        <span class="price__regular">{{ price | money }}</span>
+      {%- endif -%}
+    </div>
+
+    {%- form 'product', card_product, class: 'product-card__form' -%}
+      <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}">
+      <button
+        type="submit"
+        name="add"
+        class="button button--secondary button--full-width product-card__add-to-cart"
+        {% unless card_product.selected_or_first_available_variant.available %}disabled{% endunless %}
+        data-add-to-cart
+      >
+        {%- if card_product.selected_or_first_available_variant.available -%}
+          Add to cart
+        {%- else -%}
+          Sold out
+        {%- endif -%}
+      </button>
+    {%- endform -%}
+  </div>
+</div>

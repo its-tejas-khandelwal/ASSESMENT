@@ -1,0 +1,64 @@
+{%- comment -%}
+  Featured Collection Section
+  Pulls products from a merchant-selected collection.
+{%- endcomment -%}
+
+{%- liquid
+  assign collection = collections[section.settings.collection]
+  assign columns_desktop = section.settings.columns_desktop
+  assign products_to_show = section.settings.products_to_show
+-%}
+
+<section
+  class="featured-collection"
+  style="--columns-desktop: {{ columns_desktop }}; --section-bg: {{ section.settings.background_color }};"
+>
+  <div class="page-width">
+    <div class="section-header">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="section-header__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-header__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if collection != blank and collection.products.size > 0 -%}
+      <div class="product-grid" role="list">
+        {%- for product in collection.products limit: products_to_show -%}
+          <div class="product-grid__item" role="listitem">
+            {%- render 'product-card', product: product -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.show_view_all -%}
+        <div class="featured-collection__view-all">
+          <a href="{{ collection.url }}" class="button button--secondary">View all</a>
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <p class="featured-collection__empty">Select a collection to display products here.</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured Collection",
+  "tag": "section",
+  "class": "section section-featured-collection",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Featured Collection" },
+    { "type": "text", "id": "subheading", "label": "Sub heading" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 2, "max": 20, "step": 1, "default": 8 },
+    { "type": "range", "id": "columns_desktop", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show 'View all' button", "default": true },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#ffffff" }
+  ],
+  "presets": [
+    { "name": "Featured Collection" }
+  ]
+}
+{% endschema %}

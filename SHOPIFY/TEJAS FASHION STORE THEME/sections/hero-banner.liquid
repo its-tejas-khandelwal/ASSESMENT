@@ -1,0 +1,98 @@
+{%- comment -%}
+  Hero Banner Section
+  Fully editable via Theme Customizer: image, heading, sub-heading, CTA, colors, padding.
+{%- endcomment -%}
+
+<section
+  class="hero-banner"
+  style="
+    --hero-padding-top: {{ section.settings.padding_top }}px;
+    --hero-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --hero-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    --hero-text-color: {{ section.settings.text_color }};
+    --hero-bg-color: {{ section.settings.background_color }};
+  "
+>
+  {%- if section.settings.image != blank -%}
+    <div class="hero-banner__media">
+      {{
+        section.settings.image
+        | image_url: width: 3200
+        | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '375, 750, 1100, 1500, 2000, 3200',
+            sizes: '100vw',
+            class: 'hero-banner__image'
+      }}
+      <div class="hero-banner__overlay" aria-hidden="true"></div>
+    </div>
+  {%- else -%}
+    <div class="hero-banner__media hero-banner__media--placeholder">
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'hero-banner__image placeholder' }}
+    </div>
+  {%- endif -%}
+
+  <div class="hero-banner__content hero-banner__content--{{ section.settings.content_position }}">
+    {%- if section.settings.heading != blank -%}
+      <h1 class="hero-banner__heading">{{ section.settings.heading | escape }}</h1>
+    {%- endif -%}
+
+    {%- if section.settings.subheading != blank -%}
+      <p class="hero-banner__subheading">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank -%}
+      <a
+        href="{{ section.settings.button_link | default: '#' }}"
+        class="button button--{{ section.settings.button_style }}"
+      >
+        {{ section.settings.button_label | escape }}
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero Banner",
+  "tag": "section",
+  "class": "section section-hero-banner",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "New Season Arrivals" },
+    { "type": "textarea", "id": "subheading", "label": "Sub heading", "default": "Shop the latest looks before they sell out." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop Now" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        { "value": "primary", "label": "Primary (solid)" },
+        { "value": "secondary", "label": "Secondary (outline)" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#ffffff" },
+    { "type": "color", "id": "background_color", "label": "Fallback background color", "default": "#111111" },
+    { "type": "range", "id": "overlay_opacity", "label": "Image overlay opacity", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 30 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 }
+  ],
+  "presets": [
+    { "name": "Hero Banner" }
+  ]
+}
+{% endschema %}

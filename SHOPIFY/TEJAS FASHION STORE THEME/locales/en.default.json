@@ -1,0 +1,22 @@
+{
+  "general": {
+    "search": { "search": "Search" },
+    "cart": { "view": "View cart", "empty": "Your cart is empty" }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "sold_out": "Sold out",
+      "on_sale": "Sale",
+      "quantity": "Quantity",
+      "regular_price": "Regular price",
+      "sale_price": "Sale price"
+    }
+  },
+  "collections": {
+    "general": {
+      "sort_by": "Sort by",
+      "no_matches": "No products found in this collection"
+    }
+  }
+}

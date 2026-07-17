@@ -1,0 +1,19 @@
+/*
+Theme Name: Digital Marketing Agency
+Theme URI: https://example.com
+Author: Your Name
+Author URI: https://example.com
+Description: A custom-coded WordPress theme (no page builder) for a Digital Marketing Agency. Includes an editable Hero Banner, Services & Team custom post types, editable Testimonials slider, a validated/sanitized AJAX Contact Form, and a dedicated Sales Landing page template.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.6
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: dma
+Tags: custom-theme, custom-post-types, responsive, marketing
+
+This file only holds the required theme header.
+All real styling lives in /assets/css/main.css (enqueued in inc/enqueue.php)
+so the folder structure stays clean and maintainable.
+*/

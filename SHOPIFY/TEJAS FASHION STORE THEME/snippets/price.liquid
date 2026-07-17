@@ -1,0 +1,22 @@
+{%- comment -%}
+  Price snippet - renders regular / sale / compare-at price with sale badge.
+  Usage: {% render 'price', product: product, variant: current_variant %}
+{%- endcomment -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  assign compare_at = target.compare_at_price
+  assign price = target.price
+  assign is_on_sale = false
+  if compare_at > price
+    assign is_on_sale = true
+  endif
+-%}
+<div class="price {% if is_on_sale %}price--on-sale{% endif %}" data-price-wrapper>
+  {%- if is_on_sale -%}
+    <span class="badge badge--sale" data-sale-badge>Sale</span>
+    <s class="price__compare-at" data-compare-price>{{ compare_at | money }}</s>
+    <span class="price__sale" data-sale-price>{{ price | money }}</span>
+  {%- else -%}
+    <span class="price__regular" data-regular-price>{{ price | money }}</span>
+  {%- endif -%}
+</div>
